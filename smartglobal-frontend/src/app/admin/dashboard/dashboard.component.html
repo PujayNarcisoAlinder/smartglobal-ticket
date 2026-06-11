@@ -1,0 +1,415 @@
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark fixed-top">
+  <div class="container-fluid">
+    <button class="btn btn-link text-white d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+      <i class="fas fa-bars"></i>
+    </button>
+    <span class="navbar-brand"><i class="fas fa-crown me-2"></i>SMARTGLOBAL Admin</span>
+    <div class="d-flex align-items-center">
+      <div class="dropdown">
+        <button class="btn btn-link text-white dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          <i class="fas fa-user-circle me-1"></i>{{ user?.nombre }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" (click)="logout()"><i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="sidebarMenu" style="width: 280px;">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title"><i class="fas fa-crown me-2"></i>SMARTGLOBAL</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <ul class="nav nav-pills flex-column p-3">
+      <li class="nav-item"><a class="nav-link text-white" (click)="scrollTo('dashboard')"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link text-white" (click)="scrollTo('users-section')"><i class="fas fa-users me-2"></i>Usuarios</a></li>
+      <li class="nav-item"><a class="nav-link text-white" (click)="scrollTo('agents-section')"><i class="fas fa-user-shield me-2"></i>Agentes</a></li>
+      <li class="nav-item"><a class="nav-link text-white" (click)="scrollTo('tickets-section')"><i class="fas fa-ticket-alt me-2"></i>Tickets</a></li>
+      <li class="nav-item"><a class="nav-link text-white" (click)="scrollTo('reports-section')"><i class="fas fa-chart-bar me-2"></i>Reportes</a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="container-fluid px-4 mt-5 pt-3">
+  
+  <!-- Sección Dashboard -->
+  <div id="dashboard">
+    <div class="row g-4 mb-4">
+      <div class="col-md-2">
+        <div class="card bg-primary text-white">
+          <div class="card-body">
+            <h6><i class="fas fa-users me-1"></i> Usuarios</h6>
+            <h2 class="display-6">{{ stats.totalUsers }}</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="card bg-info text-white">
+          <div class="card-body">
+            <h6><i class="fas fa-user-shield me-1"></i> Agentes</h6>
+            <h2 class="display-6">{{ stats.totalAgents }}</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="card bg-warning text-dark">
+          <div class="card-body">
+            <h6><i class="fas fa-ticket-alt me-1"></i> Total Tickets</h6>
+            <h2 class="display-6">{{ stats.totalTickets }}</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="card bg-danger text-white">
+          <div class="card-body">
+            <h6><i class="fas fa-clock me-1"></i> Pendientes</h6>
+            <h2 class="display-6">{{ stats.pendingTickets }}</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="card bg-secondary text-white">
+          <div class="card-body">
+            <h6><i class="fas fa-spinner me-1"></i> En Proceso</h6>
+            <h2 class="display-6">{{ stats.progressTickets }}</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="card bg-success text-white">
+          <div class="card-body">
+            <h6><i class="fas fa-check-circle me-1"></i> Resueltos</h6>
+            <h2 class="display-6">{{ stats.resolvedTickets }}</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Actividad de Tickets (Últimos 7 días)</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="ticketsChart" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Distribución por Categoría</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="categoriesChart" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actividad Reciente y Top Agentes -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-history me-2"></i>Actividad Reciente</h5>
+            <button class="btn btn-sm btn-outline-primary" (click)="loadRecentActivity()"><i class="fas fa-sync-alt"></i></button>
+          </div>
+          <div class="card-body">
+            <div *ngFor="let act of recentActivity" class="mb-3 pb-2 border-bottom">
+              <i [class]="'fas ' + act.icon + ' me-2'"></i>
+              <strong>{{ act.title }}</strong>
+              <p class="text-muted small mb-0">{{ act.description }} - {{ act.time }}</p>
+            </div>
+            <div *ngIf="recentActivity.length === 0" class="text-center text-muted py-3">
+              <i class="fas fa-inbox fa-2x mb-2"></i>
+              <p>No hay actividad reciente</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top Agentes del Mes</h5>
+          </div>
+          <div class="card-body">
+            <div *ngFor="let agent of topAgents; let i = index" class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <span class="badge bg-primary rounded-pill me-2">{{ i + 1 }}</span>
+                <i class="fas fa-user-shield me-2"></i>{{ agent.nombre }}
+              </div>
+              <div>
+                <span class="badge bg-info me-1">{{ agent.tickets }} tickets</span>
+                <span class="badge bg-success">{{ agent.eficiencia }}%</span>
+              </div>
+            </div>
+            <div *ngIf="topAgents.length === 0" class="text-center text-muted py-3">
+              <i class="fas fa-chart-line fa-2x mb-2"></i>
+              <p>Cargando datos...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Usuarios -->
+  <div id="users-section" class="card mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="fas fa-users me-2"></i>Gestión de Usuarios</h5>
+      <button class="btn btn-primary btn-sm" (click)="openModal('createUser')"><i class="fas fa-plus me-1"></i>Nuevo Usuario</button>
+    </div>
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" class="form-control" placeholder="Buscar usuario..." [(ngModel)]="searchUserTerm" (input)="filterUsuarios()">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" [(ngModel)]="filterUserEstado" (change)="filterUsuarios()">
+            <option value="">Todos los estados</option>
+            <option value="ACTIVO">Activos</option>
+            <option value="INACTIVO">Inactivos</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of filteredUsuarios">
+              <td>{{ u.id }}</td>
+              <td><i class="fas fa-user me-2"></i>{{ u.nombre }}</td>
+              <td>{{ u.email }}</td>
+              <td><span class="badge" [class.bg-success]="u.activo" [class.bg-secondary]="!u.activo">{{ u.activo ? 'Activo' : 'Inactivo' }}</span></td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary me-1" (click)="openModal('editUser', u)" title="Editar"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-sm btn-outline-warning" (click)="toggleUserStatus(u)" title="Cambiar estado"><i class="fas" [class.fa-pause]="u.activo" [class.fa-play]="!u.activo"></i></button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredUsuarios.length === 0">
+              <td colspan="5" class="text-center text-muted py-4">No hay usuarios registrados</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Agentes -->
+  <div id="agents-section" class="card mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="fas fa-user-shield me-2"></i>Equipo de Agentes</h5>
+      <button class="btn btn-primary btn-sm" (click)="openModal('createAgent')"><i class="fas fa-plus me-1"></i>Nuevo Agente</button>
+    </div>
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" class="form-control" placeholder="Buscar agente..." [(ngModel)]="searchAgentTerm" (input)="filterAgentes()">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" [(ngModel)]="filterAgentEspecialidad" (change)="filterAgentes()">
+            <option value="">Todas las especialidades</option>
+            <option value="SOPORTE_TECNICO">Soporte Técnico</option>
+            <option value="FACTURACION">Facturación</option>
+            <option value="ACCESO">Acceso</option>
+            <option value="GENERAL">General</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" [(ngModel)]="filterAgentEstado" (change)="filterAgentes()">
+            <option value="">Todos los estados</option>
+            <option value="ACTIVO">Activos</option>
+            <option value="INACTIVO">Inactivos</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Especialidad</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of filteredAgentes">
+              <td>{{ a.id }}</td>
+              <td><i class="fas fa-user-shield me-2"></i>{{ a.nombre }}</td>
+              <td>{{ a.email }}</td>
+              <td><span class="badge bg-secondary">{{ a.especialidad || 'General' }}</span></td>
+              <td><span class="badge" [class.bg-success]="a.activo" [class.bg-secondary]="!a.activo">{{ a.activo ? 'Activo' : 'Inactivo' }}</span></td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary me-1" (click)="openModal('editAgent', a)" title="Editar"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-sm btn-outline-warning" (click)="toggleAgentStatus(a)" title="Cambiar estado"><i class="fas" [class.fa-pause]="a.activo" [class.fa-play]="!a.activo"></i></button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredAgentes.length === 0">
+              <td colspan="6" class="text-center text-muted py-4">No hay agentes registrados</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Tickets (placeholder) -->
+  <div id="tickets-section" class="card mb-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Todos los Tickets</h5>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>
+        Módulo de tickets en desarrollo. Próximamente podrás gestionar todos los tickets del sistema.
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Reportes (placeholder) -->
+  <div id="reports-section" class="card mb-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Reportes Avanzados</h5>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>
+        Módulo de reportes en desarrollo. Próximamente podrás generar reportes avanzados.
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal Genérico -->
+<div class="modal fade" [class.show]="modalOpen" [style.display]="modalOpen ? 'block' : 'none'" tabindex="-1" *ngIf="modalOpen">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ modalTitle }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Formulario Crear Usuario -->
+        <div *ngIf="modalAction === 'createUser'">
+          <div class="mb-3">
+            <label class="form-label">Nombre *</label>
+            <input type="text" class="form-control" [(ngModel)]="newUser.nombre" placeholder="Nombre completo">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" [(ngModel)]="newUser.email" placeholder="correo@ejemplo.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Contraseña *</label>
+            <input type="password" class="form-control" [(ngModel)]="newUser.password" placeholder="Mínimo 6 caracteres">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rol *</label>
+            <select class="form-select" [(ngModel)]="newUser.rol">
+              <option value="USER">Usuario</option>
+              <option value="AGENTE">Agente</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Formulario Editar Usuario -->
+        <div *ngIf="modalAction === 'editUser'">
+          <div class="mb-3">
+            <label class="form-label">Nombre *</label>
+            <input type="text" class="form-control" [(ngModel)]="editUser.nombre">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" [(ngModel)]="editUser.email">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rol *</label>
+            <select class="form-select" [(ngModel)]="editUser.rol">
+              <option value="USER">Usuario</option>
+              <option value="AGENTE">Agente</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Formulario Crear Agente -->
+        <div *ngIf="modalAction === 'createAgent'">
+          <div class="mb-3">
+            <label class="form-label">Nombre *</label>
+            <input type="text" class="form-control" [(ngModel)]="newAgent.nombre" placeholder="Nombre completo">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" [(ngModel)]="newAgent.email" placeholder="correo@ejemplo.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Contraseña *</label>
+            <input type="password" class="form-control" [(ngModel)]="newAgent.password" placeholder="Mínimo 6 caracteres">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Especialidad *</label>
+            <select class="form-select" [(ngModel)]="newAgent.especialidad">
+              <option value="SOPORTE_TECNICO">Soporte Técnico</option>
+              <option value="FACTURACION">Facturación</option>
+              <option value="ACCESO">Acceso</option>
+              <option value="GENERAL">General</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Formulario Editar Agente -->
+        <div *ngIf="modalAction === 'editAgent'">
+          <div class="mb-3">
+            <label class="form-label">Nombre *</label>
+            <input type="text" class="form-control" [(ngModel)]="editAgent.nombre">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" [(ngModel)]="editAgent.email">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Especialidad *</label>
+            <select class="form-select" [(ngModel)]="editAgent.especialidad">
+              <option value="SOPORTE_TECNICO">Soporte Técnico</option>
+              <option value="FACTURACION">Facturación</option>
+              <option value="ACCESO">Acceso</option>
+              <option value="GENERAL">General</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" 
+          (click)="modalAction === 'createUser' ? createUser() : modalAction === 'editUser' ? updateUser() : modalAction === 'createAgent' ? createAgent() : updateAgent()">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

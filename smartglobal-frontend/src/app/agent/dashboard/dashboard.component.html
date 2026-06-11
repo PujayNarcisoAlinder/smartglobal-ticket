@@ -1,0 +1,47 @@
+<nav class="navbar navbar-dark bg-dark fixed-top">
+  <div class="container-fluid">
+    <span class="navbar-brand"><i class="fas fa-user-shield me-2"></i>SMARTGLOBAL Agente</span>
+    <div class="d-flex">
+      <span class="text-white me-3"><i class="fas fa-user me-1"></i>{{ user?.nombre }}</span>
+      <button class="btn btn-danger btn-sm" (click)="logout()"><i class="fas fa-sign-out-alt me-1"></i>Salir</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid mt-5 pt-3">
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title">Asignados</h5>
+          <h2 class="display-6">{{ stats.assigned }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-warning text-dark">
+        <div class="card-body">
+          <h5 class="card-title">Pendientes</h5>
+          <h2 class="display-6">{{ stats.pending }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title">Resueltos</h5>
+          <h2 class="display-6">{{ stats.resolved }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="fas fa-tachometer-alt me-2"></i>Panel de Agente</h5>
+    </div>
+    <div class="card-body">
+      <p>Bienvenido al panel de agente de SMARTGLOBAL</p>
+    </div>
+  </div>
+</div>
